@@ -18,8 +18,8 @@ function parseDigest(header) {
   return fields;
 }
 
-async function startMockShelly({ password = '', generation = 4, port = 0 } = {}) {
-  const id = 'shelly1g4-aabbccddeeff';
+async function startMockShelly({ password = '', generation = 4, port = 0, id = 'shelly1g4-aabbccddeeff' } = {}) {
+  const mac = id.split('-').pop().toUpperCase();
   const mock = {
     output: false,
     requests: [], // every request path, in order
@@ -64,8 +64,8 @@ async function startMockShelly({ password = '', generation = 4, port = 0 } = {})
     if (url.pathname === '/shelly') {
       const info =
         generation >= 2
-          ? { name: null, id, mac: 'AABBCCDDEEFF', model: 'S4SW-001X16EU', gen: generation, ver: '1.6.2', app: 'S1G4', auth_en: Boolean(password) }
-          : { type: 'SHSW-1', mac: 'AABBCCDDEEFF', auth: false, fw: '20230913-112003/v1.14.0' };
+          ? { name: null, id, mac, model: 'S4SW-001X16EU', gen: generation, ver: '1.6.2', app: 'S1G4', auth_en: Boolean(password) }
+          : { type: 'SHSW-1', mac, auth: false, fw: '20230913-112003/v1.14.0' };
       send(200, info);
       return;
     }

@@ -2,6 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/homebridge-shelly-pulse)](https://www.npmjs.com/package/homebridge-shelly-pulse)
 [![Test](https://github.com/machaelstudio/homebridge-shelly-pulse/actions/workflows/test.yml/badge.svg)](https://github.com/machaelstudio/homebridge-shelly-pulse/actions/workflows/test.yml)
+[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
 
 A [Homebridge](https://homebridge.io) plugin that puts a Shelly relay into
 Apple Home as a switch that turns itself off again after a few seconds. It is
@@ -20,6 +21,7 @@ is no cloud and no account.
   Shellys are not supported.
 - Homebridge 1.8 or later, including Homebridge 2, on Node.js 22, 24 or 26.
 - The Shelly on a fixed IP address that the Homebridge server can reach.
+  Reserve its address in your router, so that it does not change.
 
 The plugin was developed and tested with a Shelly 1 Gen4. Other Gen 2+ relays
 use the same local API and should work, but have not been tried. Reports are
@@ -66,6 +68,8 @@ the block by hand:
 | `password` | none | Only if the Shelly itself is password protected. |
 | `pollSeconds` | `5` | Switch only: how often the relay is checked. `0` turns the check off. |
 
+Every time is in seconds and can be at most `86400`, which is one day.
+
 If the plugin runs on your main bridge, the accessory appears in Home after the
 restart with nothing to pair. If you give it its own child bridge, add that
 bridge to Home with the HomeKit code the Homebridge UI shows for it.
@@ -95,8 +99,16 @@ without pressing anything. Closing it in Home earlier only changes the tile and
 leaves the relay alone. Use roughly the time from pressing the button until
 your gate is shut again. After a Homebridge restart the door is shown closed.
 
-Changing `type`, `host` or `channel` makes a new accessory in Home, so its room
-and automations have to be set again.
+Changing `type` or `channel` makes a new accessory in Home, so its room and
+automations have to be set again.
+
+**When the Shelly gets a new IP address.** The relay stops answering until you
+enter the new address in `host` and restart Homebridge. The plugin then asks
+the Shelly at the new address who it is. If it is the same Shelly, its
+accessory in Home stays the same one, with its room and automations. A
+different Shelly gets a new accessory. As long as nothing answers at the new
+address, the accessory shows "No Response" and is not removed. This works once
+version 1.0.2 or later has connected to the Shelly at its old address.
 
 ## Development
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2 (2026-11-28)
+
+Both changes were suggested in the Homebridge verification review.
+
+- Every time setting now has a limit of 86400 seconds (one day), in the
+  settings form and in the plugin. A much longer time made the timer behind it
+  fire at once.
+- When a Shelly gets a new IP address and you enter it in the settings, its
+  accessory in Home stays the same one, with its room and automations. Before,
+  Home got a new accessory. This works once this version has connected to the
+  Shelly at its old address.
+
 ## 1.0.1 (2026-11-26)
 
 - The settings schema now lists its required fields the standard JSON Schema

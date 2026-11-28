@@ -24,6 +24,34 @@ test('identifies a Shelly 1 Gen4', async (t) => {
   });
 });
 
+test('asks who is there once, however many callers want to know', async (t) => {
+  const mock = await startMockShelly();
+  t.after(() => mock.close());
+  const relay = new ShellyRelay({ host: mock.host });
+  const told = [];
+  relay.onIdentified = (found) => told.push(found.id);
+
+  const [first, second] = await Promise.all([relay.identify(), relay.identify()]);
+  await relay.isOn();
+
+  assert.equal(first, second);
+  assert.deepEqual(told, ['shelly1g4-aabbccddeeff']);
+  assert.equal(mock.requests.filter((url) => url === '/shelly').length, 1);
+});
+
+test('asks again after a failed attempt', async (t) => {
+  const placeholder = await startMockShelly();
+  const port = Number(placeholder.host.split(':')[1]);
+  await placeholder.close();
+  const relay = new ShellyRelay({ host: `127.0.0.1:${port}` });
+  await assert.rejects(relay.identify(), /cannot reach/);
+
+  const mock = await startMockShelly({ port });
+  t.after(() => mock.close());
+
+  assert.equal((await relay.identify()).id, 'shelly1g4-aabbccddeeff');
+});
+
 test('switches on with a flip-back timer that the device runs itself', async (t) => {
   const mock = await startMockShelly();
   t.after(() => mock.close());
